@@ -11,22 +11,20 @@ Chrome rozšíření pro usnadnění práce v Google Tag Manageru. Nabízí para
 
 ## Instalace
 
-1. **Stáhni repozitář**
-   ```
-   git clone https://github.com/anthropics/AI-GTM.git
-   ```
-   nebo stáhni jako ZIP a rozbal
+### 1. Stáhni rozšíření
+- Klikni na zelené tlačítko **"Code"** nahoře na této stránce
+- Vyber **"Download ZIP"**
+- Rozbal stažený ZIP soubor kamkoliv na disk (např. do Dokumentů)
 
-2. **Otevři Chrome rozšíření**
-   - V Chrome otevři `chrome://extensions/`
-   - Zapni "Režim pro vývojáře" (vpravo nahoře)
+### 2. Načti do Chrome
+- Otevři Chrome a do adresního řádku napiš: `chrome://extensions/`
+- Vpravo nahoře zapni **"Režim pro vývojáře"** (Developer mode)
+- Klikni na tlačítko **"Načíst rozbalené rozšíření"** (Load unpacked)
+- Vyber rozbalenou složku (tu, kde je soubor `manifest.json`)
 
-3. **Načti rozšíření**
-   - Klikni na "Načíst rozbalené rozšíření"
-   - Vyber složku s rozšířením (kde je `manifest.json`)
-
-4. **Hotovo!**
-   - Rozšíření se automaticky aktivuje na stránkách tagmanager.google.com
+### 3. Hotovo!
+- Rozšíření se automaticky aktivuje na stránkách tagmanager.google.com
+- Po otevření GTM uvidíš vpravo panel "GTM Helper"
 
 ## Použití
 
