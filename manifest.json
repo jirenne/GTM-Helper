@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "GTM Parameter Helper",
+  "version": "1.0",
+  "permissions": ["activeTab"],
+  "content_scripts": [
+    {
+      "matches": ["https://tagmanager.google.com/*"],
+      "js": ["content.js"],
+      "css": ["style.css"]
+    }
+  ]
+}

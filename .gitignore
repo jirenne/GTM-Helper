@@ -1,0 +1,13 @@
+# IDE
+.idea/
+.vscode/
+
+# Claude
+.claude/
+
+# Temp files
+*.log
+*.tmp
+
+# GTM export files (optional - obsahují citlivá data)
+# *.json
