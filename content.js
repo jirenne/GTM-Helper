@@ -358,10 +358,11 @@ function makeDraggable(element, handleSelector = null) {
     let newX = initialX + deltaX;
     let newY = initialY + deltaY;
 
-    // Omezit na viewport
+    // Povolit pretazeni kamkoliv (i mimo viewport pro vice obrazovek)
+    // Pouze zabranit uplnemu zmizeni - nechat alespon 50px viditelnych
     const rect = element.getBoundingClientRect();
-    newX = Math.max(0, Math.min(newX, window.innerWidth - rect.width));
-    newY = Math.max(0, Math.min(newY, window.innerHeight - rect.height));
+    newX = Math.max(-rect.width + 50, newX);
+    newY = Math.max(-rect.height + 50, newY);
 
     element.style.left = newX + 'px';
     element.style.top = newY + 'px';
