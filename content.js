@@ -313,6 +313,66 @@ const eventTemplates = {
 
 let currentPlatform = 'GA4';
 let isInitialized = false;
+let openGuideModals = []; // Pro sledovani otevrenych napoved
+
+// Funkce pro drag & drop
+function makeDraggable(element, handleSelector = null) {
+  let isDragging = false;
+  let startX, startY, initialX, initialY;
+
+  const handle = handleSelector ? element.querySelector(handleSelector) : element;
+  if (!handle) return;
+
+  handle.style.cursor = 'move';
+
+  handle.addEventListener('mousedown', (e) => {
+    // Ignorovat kliknuti na tlacitka
+    if (e.target.tagName === 'BUTTON' || e.target.closest('button')) return;
+
+    isDragging = true;
+    startX = e.clientX;
+    startY = e.clientY;
+
+    const rect = element.getBoundingClientRect();
+    initialX = rect.left;
+    initialY = rect.top;
+
+    // Prepnout na position pomocí left/top misto right
+    element.style.right = 'auto';
+    element.style.bottom = 'auto';
+    element.style.left = initialX + 'px';
+    element.style.top = initialY + 'px';
+
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
+
+    e.preventDefault();
+  });
+
+  function onMouseMove(e) {
+    if (!isDragging) return;
+
+    const deltaX = e.clientX - startX;
+    const deltaY = e.clientY - startY;
+
+    let newX = initialX + deltaX;
+    let newY = initialY + deltaY;
+
+    // Omezit na viewport
+    const rect = element.getBoundingClientRect();
+    newX = Math.max(0, Math.min(newX, window.innerWidth - rect.width));
+    newY = Math.max(0, Math.min(newY, window.innerHeight - rect.height));
+
+    element.style.left = newX + 'px';
+    element.style.top = newY + 'px';
+  }
+
+  function onMouseUp() {
+    isDragging = false;
+    document.removeEventListener('mousemove', onMouseMove);
+    document.removeEventListener('mouseup', onMouseUp);
+  }
+}
 
 // Vytvoreni hlavniho UI panelu
 function createMainPanel() {
@@ -395,48 +455,55 @@ function createMainPanel() {
 
   document.body.appendChild(panel);
   renderPanel();
+
+  // Pridat drag & drop na hlavni panel
+  makeDraggable(panel, '.gtm-helper-header');
 }
 
-// Zobrazeni modalniho okna s navodem
+// Zobrazeni plovouciho okna s navodem (zustane otevrene, lze pretahovat)
 function showGuideModal(guide) {
-  // Odstranit existujici modal
-  const existingModal = document.querySelector('.gtm-helper-modal');
-  if (existingModal) existingModal.remove();
+  // Vytvorit unikatni ID pro modal
+  const modalId = 'gtm-guide-' + Date.now();
 
   const modal = document.createElement('div');
-  modal.className = 'gtm-helper-modal';
+  modal.className = 'gtm-helper-guide-panel';
+  modal.id = modalId;
+
+  // Pozice - kaskadovite odsazeni podle poctu otevrenych modalu
+  const offset = openGuideModals.length * 30;
+  modal.style.top = (100 + offset) + 'px';
+  modal.style.left = (100 + offset) + 'px';
+
   modal.innerHTML = `
-    <div class="gtm-helper-modal-content">
-      <div class="gtm-helper-modal-header">
-        <h3>${guide.title}</h3>
-        <button class="gtm-helper-modal-close">×</button>
-      </div>
-      <div class="gtm-helper-modal-body">
-        <ol>
-          ${guide.steps.map(step => `<li>${step}</li>`).join('')}
-        </ol>
-        ${guide.regex ? `
-          <button class="gtm-helper-copy-regex" data-regex="${guide.regex}">
-            📋 Kopírovat regex: ${guide.regex}
-          </button>
-        ` : ''}
-      </div>
+    <div class="gtm-helper-guide-header">
+      <span class="gtm-helper-guide-title">${guide.title}</span>
+      <button class="gtm-helper-guide-close" title="Zavřít">×</button>
+    </div>
+    <div class="gtm-helper-guide-body">
+      <ol>
+        ${guide.steps.map(step => `<li>${step}</li>`).join('')}
+      </ol>
+      ${guide.regex ? `
+        <button class="gtm-helper-copy-regex" data-regex="${guide.regex}">
+          📋 Kopírovat regex: ${guide.regex}
+        </button>
+      ` : ''}
     </div>
   `;
 
   document.body.appendChild(modal);
+  openGuideModals.push(modalId);
 
-  // Event listenery
-  modal.querySelector('.gtm-helper-modal-close').addEventListener('click', () => {
+  // Pridat drag & drop
+  makeDraggable(modal, '.gtm-helper-guide-header');
+
+  // Event listener pro zavreni
+  modal.querySelector('.gtm-helper-guide-close').addEventListener('click', () => {
     modal.remove();
+    openGuideModals = openGuideModals.filter(id => id !== modalId);
   });
 
-  modal.addEventListener('click', (e) => {
-    if (e.target === modal) {
-      modal.remove();
-    }
-  });
-
+  // Kopirovani regexu
   const copyBtn = modal.querySelector('.gtm-helper-copy-regex');
   if (copyBtn) {
     copyBtn.addEventListener('click', () => {
@@ -448,6 +515,15 @@ function showGuideModal(guide) {
       });
     });
   }
+
+  // Kliknuti na modal ho prenese dopredu
+  modal.addEventListener('mousedown', () => {
+    // Zvysit z-index tohoto modalu
+    document.querySelectorAll('.gtm-helper-guide-panel').forEach(m => {
+      m.style.zIndex = '99999998';
+    });
+    modal.style.zIndex = '99999999';
+  });
 }
 
 // Vytvoreni dropdown menu s parametry a promennymi
